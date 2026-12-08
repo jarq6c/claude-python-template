@@ -23,6 +23,18 @@ markdown_extensions:
   - admonition
   - pymdownx.highlight
   - pymdownx.superfences
+  # Marks up $...$ and $$...$$ as math for KaTeX to typeset in the browser.
+  - pymdownx.arithmatex:
+      generic: true
+
+# KaTeX is pinned to one exact version. Update all three URLs together.
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js
+  - https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js
+  - javascripts/katex.js
+
+extra_css:
+  - https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css
 
 nav:
   - Home: index.md
