@@ -32,6 +32,11 @@ Every public module, class, and function has a NumPy-style docstring.
 - Include `Parameters`, `Returns`, and `Raises` sections where they apply.
 - State units for every physical quantity, for example "millimeters per hour".
 - Add a `Notes` section for formulas or behavior a caller could not guess.
+- Write formulas in `Notes` as LaTeX: `$...$` inline and `$$...$$` for
+  display. The documentation site renders them with KaTeX. Make the docstring
+  a raw string (`r"""`) when it contains a backslash. Follow each display
+  formula with the same formula once in code-style names, because `help()`
+  and editors show the LaTeX source unrendered.
 - Add a `References` section with APA 7 citations, including DOIs, whenever a
   method comes from the literature.
 

@@ -61,7 +61,7 @@ def _validate_series(
 def nash_sutcliffe_efficiency(
     simulated: ArrayLike, observed: ArrayLike
 ) -> float:
-    """Compute the Nash-Sutcliffe efficiency (NSE).
+    r"""Compute the Nash-Sutcliffe efficiency (NSE).
 
     Parameters
     ----------
@@ -86,6 +86,15 @@ def nash_sutcliffe_efficiency(
 
     Notes
     -----
+    $$
+    \mathrm{NSE} = 1 - \frac{\sum_{t=1}^{n} (S_t - O_t)^2}
+    {\sum_{t=1}^{n} (O_t - \bar{O})^2}
+    $$
+
+    where $S_t$ and $O_t$ are the simulated and observed values at
+    timestep $t$, $n$ is the number of timesteps, and $\bar{O}$ is the mean
+    of the observations. In code-style names:
+
     ``NSE = 1 - sum((simulated - observed)**2)
     / sum((observed - mean(observed))**2)``
 

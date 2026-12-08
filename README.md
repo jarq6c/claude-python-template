@@ -24,7 +24,7 @@ documentation: <https://jarq6c.github.io/claude-python-template/>.
 | `pixi.lock` | Exact versions of every package in the development environment. |
 | `src/example_package/` | The example package. |
 | `tests/` | Tests for the example package, mapped to the acceptance criteria in `SPEC.md`. |
-| `mkdocs.yml`, `docs/` | The documentation site, built with Zensical. API pages come from docstrings. |
+| `mkdocs.yml`, `docs/` | The documentation site, built with Zensical. API pages come from docstrings, and LaTeX math in pages and docstrings is rendered with KaTeX. |
 | `.github/workflows/` | `ci.yml` runs the checks and builds the docs on every pull request. `docs.yml` publishes the docs to GitHub Pages from `main`. |
 | `.github/rulesets/protect-main.json` | A branch ruleset for `main` that you import once (see [Protecting `main`](#protecting-main)). |
 | `.github/CODEOWNERS` | A commented-out template for assigning reviewers to files (see [Going further](#going-further)). |
