@@ -50,6 +50,8 @@ include = ["src/example_package", "tests", "README.md", "LICENSE"]
 [tool.pixi.workspace]
 channels = ["conda-forge"]
 platforms = ["linux-64"]
+# Older pixi versions re-solve pixi.lock instead of installing it as locked.
+requires-pixi = ">=0.83"
 
 [tool.pixi.dependencies]
 python = "3.13.*"

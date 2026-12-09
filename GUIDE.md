@@ -140,8 +140,8 @@ is locked for Linux (`linux-64`) only.
    git clone https://github.com/<your-username>/<repository>.git
    ```
 
-2. Install [pixi](https://pixi.sh), then open a new terminal and check that
-   it is found:
+2. Install [pixi](https://pixi.sh), version 0.83 or newer, then open a new
+   terminal and check that it is found:
 
    ```bash
    pixi --version
@@ -228,7 +228,8 @@ steps, and you can follow them yourself on your own computer:
 |---|---|
 | In a cloud session, `pixi: command not found` | The cloud environment's setup script did not install pixi, or did not put it on the command path. To see the script, open the menu on the left of Claude Code on the web, click the three dots next to the session's name, and choose **Edit environment**. Compare it with step 3 of the [README](README.md#part-1-set-up-your-repository), save, and start a new session: the script runs only when a session starts. |
 | On your own computer, `pixi: command not found` after installing pixi | Open a new terminal. If it is still not found, add `~/.pixi/bin` to `PATH` in your shell profile, such as `~/.bashrc`. |
-| `pixi.lock` changes after `pixi install`, with no change to `pyproject.toml` | Your pixi is older than the one that wrote the lock file, so it re-solves the environment. Discard the change with `git checkout -- pixi.lock`, run `pixi self-update`, then `pixi install` again. |
+| `this project requires pixi '>=0.83', but you have pixi 0.82.0` (or another version) | Your pixi is older than the project needs. Run `pixi self-update`, then `pixi install` again. |
+| `pixi.lock` changes after `pixi install`, with no change to `pyproject.toml` | Your pixi is older than the one that wrote the lock file, so it re-solves the environment. Discard the change with `git checkout -- pixi.lock`, run `pixi self-update`, then `pixi install` again. If this happens with a pixi that meets `requires-pixi` in `pyproject.toml`, the minimum is too low; see **Keep pixi current** under [Going further](#going-further). |
 | CI fails with `lock file not up-to-date with the workspace` | `pyproject.toml` changed without updating `pixi.lock`, often after a rename. Run `pixi install`, commit `pixi.lock`, and push. |
 | The documentation site returns 404 | Set **Settings → Pages → Source** to **GitHub Actions**, then wait for the Docs workflow on `main` to finish. |
 | A hook error or timeout after Claude's first edit | The format hook may be installing the environment, which can take longer than the hook's 60-second limit. Ask Claude to run `pixi install` first (step 8 of the [README](README.md#part-2-your-first-session)), or run it yourself before starting Claude on your own computer. |
@@ -348,6 +349,17 @@ pixi run check
 
 Review the changes to `pixi.lock` in the pull request, and merge once CI
 passes.
+
+**Keep pixi current.** Two settings control which pixi the project uses.
+`requires-pixi` in `pyproject.toml` is the oldest pixi that can install
+`pixi.lock` without changing it; an older pixi stops with an error instead
+of quietly re-solving. `pixi-version` in `.github/workflows/ci.yml` and
+`docs.yml` is the exact pixi CI uses, so CI changes only through a reviewed
+pull request. To move CI to a newer pixi, change `pixi-version` in both
+workflows in its own pull request. Raise `requires-pixi` only when a newer
+pixi writes a `pixi.lock` that older versions reject: test the oldest
+version with `pixi exec --spec 'pixi==0.83.0' -- pixi install --locked`,
+and if it fails, raise the minimum to the oldest version that succeeds.
 
 **Dependencies and prompt injection.** Code in a Python package runs when
 the package is installed or imported, and `pixi run check` imports your

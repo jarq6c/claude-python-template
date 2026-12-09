@@ -27,6 +27,8 @@ jobs:
 
       - uses: prefix-dev/setup-pixi@v0.11.3
         with:
+          # Pinned so pixi changes only through a reviewed pull request.
+          pixi-version: v0.86.0
           cache: true
           locked: true
 
