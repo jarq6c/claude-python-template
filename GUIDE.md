@@ -88,10 +88,15 @@ for example `"Read(./**/.env)"` or `"Read(./**/*.pem)"`.
 Repositories created from a template do not copy its branch rules, so set
 them up once in each new repository:
 
-1. Open **Settings → Rules → Rulesets**.
-2. Choose **New ruleset → Import a ruleset**, and select
-   `.github/rulesets/protect-main.json` from your copy of this repository.
-3. Review the rules and choose **Create**.
+1. Get a copy of the ruleset file on your computer. The import asks you to
+   upload a file, so it must be saved locally first. If you cloned the
+   repository, it is already there at `.github/rulesets/protect-main.json`.
+   If not, open that file in your repository on GitHub and choose
+   **Download raw file** (the download icon above the file's contents).
+2. Open **Settings → Rules → Rulesets**.
+3. Choose **New ruleset → Import a ruleset**, and select
+   `protect-main.json` from where you saved it.
+4. Review the rules and choose **Create**.
 
 The ruleset applies to the default branch. It:
 
