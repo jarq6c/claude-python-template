@@ -226,7 +226,7 @@ steps, and you can follow them yourself on your own computer:
 
 | Problem | Fix |
 |---|---|
-| In a cloud session, `pixi: command not found` | The cloud environment's setup script did not install pixi. Check the script against step 3 of the [README](README.md#part-1-set-up-your-repository), and that a new session was started after the change. |
+| In a cloud session, `pixi: command not found` | The cloud environment's setup script did not install pixi, or did not put it on the command path. To see the script, open the cloud environment menu in the session's title bar and choose **Edit**. Compare it with step 3 of the [README](README.md#part-1-set-up-your-repository), save, and start a new session: the script runs only when a session starts. |
 | On your own computer, `pixi: command not found` after installing pixi | Open a new terminal. If it is still not found, add `~/.pixi/bin` to `PATH` in your shell profile, such as `~/.bashrc`. |
 | `pixi.lock` changes after `pixi install`, with no change to `pyproject.toml` | Your pixi is older than the one that wrote the lock file, so it re-solves the environment. Discard the change with `git checkout -- pixi.lock`, run `pixi self-update`, then `pixi install` again. |
 | CI fails with `lock file not up-to-date with the workspace` | `pyproject.toml` changed without updating `pixi.lock`, often after a rename. Run `pixi install`, commit `pixi.lock`, and push. |

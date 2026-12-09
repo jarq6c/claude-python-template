@@ -73,9 +73,18 @@ and open issues and pull requests.
 the computer Claude works on: what it may reach on the internet and what is
 installed when each session starts. This project needs
 [pixi](https://pixi.sh), the tool that installs Python and every package the
-project uses. In Claude Code on the web, create an environment for the
-repository (or edit one from the cloud environment menu in a session's title
-bar) with:
+project uses. Create an environment for it:
+
+1. At [claude.ai/code](https://claude.ai/code), start a new session. It
+   preselects an environment and a repository.
+2. Click **Choose environment**, then **+ New environment**.
+3. Give the environment a name you will recognize, such as your repository's
+   name, and add your repository.
+4. Set **Network access** and the **Setup script** as shown below. Leave
+   **Network secrets** and **Environment variables** empty; this project
+   needs neither.
+
+The settings:
 
 - **Network access:** limited, with package managers allowed, plus this
   allowed host:
@@ -98,8 +107,9 @@ The setup script installs pixi each time a session starts, and its last line
 puts pixi on the command path so Claude can run it by name. The allowed host
 lets pixi look up which conda packages match Python package names.
 
-*You should see* the environment in the menu when you start a session. If a
-session later reports that pixi is not found, see
+*You should see* the new environment under **Choose environment**. You can
+start a session with it now or after steps 4 to 6; step 7 picks up from
+there. If a session later reports that pixi is not found, see
 [Troubleshooting](GUIDE.md#troubleshooting).
 
 **4. Turn on the documentation site.** In your repository on GitHub, open
@@ -124,7 +134,9 @@ reporters to that private route.
 ## Part 2: Your first session
 
 **7. Start a session.** At [claude.ai/code](https://claude.ai/code), start a
-new session with your repository and the environment from step 3. In a cloud
+new session. Under **Choose environment**, pick the environment from step 3,
+and check that your repository is selected. Use this environment for every
+session on this project. Then type your requests in the prompt box. In a cloud
 session, Claude edits files without asking; it asks before other actions,
 depending on the permission mode you pick next to the prompt box. When it
 asks, read the command before approving it. Either way, nothing reaches
