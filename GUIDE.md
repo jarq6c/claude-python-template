@@ -1,9 +1,59 @@
 # GUIDE.md
 
-Reference material for this template: what each file is for, the Claude Code
-settings, how to protect `main`, troubleshooting, and practices to adopt as
-your project grows. [README.md](README.md) has the setup steps and the
-workflow, and links here for the details.
+Reference material for this template. [README.md](README.md) has the
+step-by-step setup and the development cycle, and links here for definitions,
+details, troubleshooting, and the reasons behind each practice. Keep this file
+when you replace the README with your own project's.
+
+- [Glossary](#glossary)
+- [What's included](#whats-included)
+- [Claude Code settings](#claude-code-settings)
+- [Working on your own computer](#working-on-your-own-computer)
+- [Renaming the example package by hand](#renaming-the-example-package-by-hand)
+- [Troubleshooting](#troubleshooting)
+- [Protecting `main`](#protecting-main)
+- [Why these practices](#why-these-practices)
+- [Going further](#going-further)
+
+## Glossary
+
+**Repository.** A project's folder of files together with its full history
+of changes, stored on GitHub. Each project created from this template is its
+own repository.
+
+**Commit.** A saved change to one or more files, with a message explaining
+it. A repository's history is a list of commits.
+
+**Branch.** A separate line of commits, so a change can be built and
+reviewed without affecting the main version. `main` is the branch that holds
+accepted work; Claude makes each change on its own branch, named
+`claude/<short-description>`.
+
+**Pull request (PR).** A request to merge a branch into `main`. GitHub shows
+the changes, runs the automated checks, and lets you comment on any line
+before you merge.
+
+**Issue.** A GitHub page for discussing one piece of work. Claude proposes
+each design as an issue, and you approve or ask for changes there.
+
+**Merge.** Accepting a pull request, which adds its commits to `main`.
+
+**Continuous integration (CI).** Checks that GitHub runs automatically on
+every pull request: here, formatting, linting, type checking, the tests, and
+a build of the documentation. A green check mark means they passed.
+
+**Environment.** A self-contained set of a Python interpreter and installed
+packages. pixi creates one for this project at `.pixi/envs/default/` inside
+the repository, separate from any other Python on the computer.
+
+**Lock file.** `pixi.lock` records the exact version of every package in the
+environment, so every computer and CI install the same ones.
+
+**Ruleset.** GitHub rules that protect a branch, such as requiring every
+change to `main` to come through a pull request that passes CI.
+
+**Requirement.** A statement in `SPEC.md` of what the package must do, with
+an ID such as `REQ-001-NSE` and acceptance criteria that a test can check.
 
 ## What's included
 
@@ -12,11 +62,12 @@ workflow, and links here for the details.
 | `CLAUDE.md` | How Claude works: the development workflow, review gates, Git branching, pull request contents, and what needs approval. Claude Code loads it in every session. |
 | `STYLE.md` | Style, standards, and coding conventions for Python code, tests, tooling, and documentation. |
 | `LIFECYCLE.md` | The development stages, from requirements analysis to maintenance, and what starts and ends each one. |
-| `GUIDE.md` | This reference: files, settings, troubleshooting, protecting `main`, and going further. |
+| `GUIDE.md` | This reference: glossary, files, settings, troubleshooting, and the reasons behind each practice. |
 | `SPEC.md` | The project's requirements, with IDs such as `REQ-001-NSE`, public interfaces, and checkable acceptance criteria. |
 | `.claude/settings.json` | Claude Code permission rules and hooks (see below). |
 | `pyproject.toml` | Package metadata, the pixi environments and tasks, and tool settings. |
 | `pixi.lock` | Exact versions of every package in the development environment. |
+| `.pixi/` | The environment that `pixi install` creates, at `.pixi/envs/default/` (about 600 MB). Hidden because its name starts with a dot, ignored by Git, and safe to delete: `pixi install` rebuilds it from `pixi.lock`. |
 | `src/example_package/` | The example package. |
 | `tests/` | Tests for the example package, mapped to the acceptance criteria in `SPEC.md`. |
 | `mkdocs.yml`, `docs/` | The documentation site, built with Zensical. API pages come from docstrings, and LaTeX math in pages and docstrings is rendered with KaTeX. |
@@ -28,18 +79,22 @@ workflow, and links here for the details.
 
 ## Claude Code settings
 
-**Permissions.** By default, Claude asks before every shell command and every
-file edit. Reading and searching files does not prompt. `.claude/settings.json`
-pre-approves nothing. Its only rules are a short `deny` list that blocks force
+**Permissions.** In Claude Code on the web, Claude edits files without
+asking, and the permission mode you pick next to the prompt box decides how
+often it asks before other actions. On your own computer, Claude by default
+asks before every shell command and every file edit. Reading and searching
+files never prompts. Either way, nothing reaches `main` until you merge a pull
+request. `.claude/settings.json` pre-approves nothing. Its only rules are a short `deny` list that blocks force
 pushes, `git reset --hard`, recursive deletes, `pip`, `uv`, and reading `.env`
 files. The deny rules match command text, so they are a backstop, not a
 guarantee: the prompt is the main protection.
 
-**Changing the defaults for yourself.** To stop prompts for commands you
-trust, add your own rules to `.claude/settings.local.json`. This file is
-ignored by Git, so your choices stay on your machine. Choosing **Yes, don't
-ask again** at a prompt saves a rule there for you, or you can create the file
-yourself:
+**Stopping prompts for commands you trust.** Add `allow` rules for exact
+commands. On the web, add them to `.claude/settings.json` and merge that
+change through a pull request; cloud sessions read the committed file. On
+your own computer, you can instead add them to `.claude/settings.local.json`,
+which Git ignores, so your choices stay on your machine. Choosing **Yes, don't
+ask again** at a prompt saves a rule there for you. The rules look like this:
 
 ```json
 {
@@ -54,8 +109,8 @@ yourself:
 ```
 
 Allow exact commands rather than broad patterns: `Bash(pixi run *)`, for
-example, would approve any command that pixi can run. Your local rules add to
-the project's rules, and the project's `deny` rules still apply.
+example, would approve any command that pixi can run. Local rules add to the
+project's rules, and the project's `deny` rules still apply.
 
 **Secret files.** Only `.env` and `.env.*` at the repository root are blocked
 from reading. If your project keeps other secrets, such as `.env` files in
@@ -72,15 +127,112 @@ for example `"Read(./**/.env)"` or `"Read(./**/*.pem)"`.
   always matches `STYLE.md` and pull requests never contain formatting-only
   changes.
 
+## Working on your own computer
+
+The README's steps use Claude Code on the web, which needs nothing installed
+locally. To run the checks yourself, or to use Claude Code in a terminal or
+editor, set up the project on your own computer. The development environment
+is locked for Linux (`linux-64`) only.
+
+1. Clone the repository:
+
+   ```bash
+   git clone https://github.com/<your-username>/<repository>.git
+   ```
+
+2. Install [pixi](https://pixi.sh), then open a new terminal and check that
+   it is found:
+
+   ```bash
+   pixi --version
+   ```
+
+3. From the repository folder, create the environment and run the checks:
+
+   ```bash
+   pixi install
+   ```
+
+   ```bash
+   pixi run check
+   ```
+
+`pixi install` downloads packages from conda-forge into a shared cache, at
+`~/.cache/rattler/cache` on Linux, so other projects can reuse them. It then
+builds the project's environment, with its own Python, at
+`.pixi/envs/default/`. You never activate it: `pixi run <task>` runs a
+command inside it, and `pixi shell` opens a terminal inside it. It also
+installs the package in editable mode, so `import example_package` always runs
+the code in `src/`. If `pixi.lock` changes, see
+[Troubleshooting](#troubleshooting).
+
+`pixi run check` runs the format check, lint, type check, and tests. Other
+tasks:
+
+| Task | Runs |
+|---|---|
+| `pixi run format` | isort, then black, on `src` and `tests` |
+| `pixi run docs` | Builds the documentation site into `site/`, failing on warnings |
+| `pixi run build` | Builds the package and checks it with `twine` |
+
+To let Claude Code on your computer open issues and pull requests, install
+the [GitHub CLI](https://cli.github.com) and sign in:
+
+```bash
+gh auth login
+```
+
+## Renaming the example package by hand
+
+Step 9 of the README asks Claude to rename the package. Claude follows these
+steps, and you can follow them yourself on your own computer:
+
+1. Rename the package folder, using your package's name in place of
+   `your_package`:
+
+   ```bash
+   git mv src/example_package src/your_package
+   ```
+
+2. Replace every remaining mention, including those in `pyproject.toml`,
+   the tests, `docs/`, `mkdocs.yml`, and `SPEC.md`. This lists them:
+
+   ```bash
+   git grep -n example_package -- ':!pixi.lock'
+   ```
+
+3. Replace the links to this template's repository, such as the badges
+   and URLs in `README.md`, `mkdocs.yml`, and `[project.urls]` in
+   `pyproject.toml`. This lists them:
+
+   ```bash
+   git grep -n jarq6c
+   ```
+
+   Also set `authors` in `pyproject.toml`.
+4. Update `pixi.lock` for the new name, then run the checks. Commit
+   `pixi.lock` with the rename. Skipping this step makes CI fail, because
+   CI only installs from an up-to-date lock file.
+
+   ```bash
+   pixi install
+   ```
+
+   ```bash
+   pixi run check
+   ```
+
 ## Troubleshooting
 
 | Problem | Fix |
 |---|---|
-| `pixi: command not found` after installing pixi | Open a new terminal. If it is still not found, add `~/.pixi/bin` to `PATH` in your shell profile, such as `~/.bashrc`. |
+| In a cloud session, `pixi: command not found` | The cloud environment's setup script did not install pixi. Check the script against step 3 of the [README](README.md#part-1-set-up-your-repository), and that a new session was started after the change. |
+| On your own computer, `pixi: command not found` after installing pixi | Open a new terminal. If it is still not found, add `~/.pixi/bin` to `PATH` in your shell profile, such as `~/.bashrc`. |
+| `pixi.lock` changes after `pixi install`, with no change to `pyproject.toml` | Your pixi is older than the one that wrote the lock file, so it re-solves the environment. Discard the change with `git checkout -- pixi.lock`, run `pixi self-update`, then `pixi install` again. |
 | CI fails with `lock file not up-to-date with the workspace` | `pyproject.toml` changed without updating `pixi.lock`, often after a rename. Run `pixi install`, commit `pixi.lock`, and push. |
 | The documentation site returns 404 | Set **Settings → Pages → Source** to **GitHub Actions**, then wait for the Docs workflow on `main` to finish. |
-| A hook error or timeout after Claude's first edit | The format hook may be installing the environment, which can take longer than the hook's 60-second limit. Run `pixi install` before starting Claude. |
-| Claude cannot open issues or pull requests | Connect Claude to GitHub (see [Your first session](README.md#your-first-session)). |
+| A hook error or timeout after Claude's first edit | The format hook may be installing the environment, which can take longer than the hook's 60-second limit. Ask Claude to run `pixi install` first (step 8 of the [README](README.md#part-2-your-first-session)), or run it yourself before starting Claude on your own computer. |
+| Claude cannot open issues or pull requests | Connect Claude to GitHub and install the Claude GitHub App on the repository (step 2 of the [README](README.md#part-1-set-up-your-repository)). On your own computer, also sign in to the [GitHub CLI](https://cli.github.com) with `gh auth login`. |
 | `HANDOFF.md` is missing in a Claude Code on the web session | Each new session starts from a fresh copy of the repository. Tell Claude which issue or pull request to pick up. |
 
 ## Protecting `main`
@@ -114,6 +266,38 @@ checks to pass**.
 change gets a second reader. Then consider **Dismiss stale pull request
 approvals when new commits are pushed**, so an approval covers the final
 code, and **Require review from Code Owners** (see below).
+
+## Why these practices
+
+**Review gates.** Claude stops after proposing a design and again after
+opening a pull request, so you decide before work is built and before it is
+accepted. Code from a language model can look right and still be wrong, and
+your judgment is the check that catches it. `LIFECYCLE.md` describes the
+cycle and its sources.
+
+**Requirements first.** A requirement with checkable acceptance criteria
+tells Claude exactly what to build and tells you exactly what to check. When
+`SPEC.md` is silent, Claude asks instead of guessing.
+
+**Small pull requests, one at a time.** A pull request you can read in 15 to
+20 minutes is one you will actually read. Several open at once tend to
+conflict and blur together.
+
+**Protecting `main`.** The ruleset makes the review and the automated checks
+unavoidable, for Claude and for you: nothing reaches `main` without a pull
+request that passes CI.
+
+**Automated checks.** Formatting, linting, type checking, and tests run on
+every pull request, so mistakes are found by a machine before a reviewer's
+time is spent.
+
+**The lock file.** `pixi.lock` pins every package version, so the code that
+passed CI runs with exactly the same packages on every computer. Updates
+happen on purpose, in their own pull request, where you can see them.
+
+**`HANDOFF.md` is never trusted as instructions.** It is a local file that Git
+never shows, so anything on the computer could change it. Claude treats it as
+notes and reports when it changed.
 
 ## Going further
 
@@ -180,11 +364,13 @@ those files never appear in a pull request. To lower the risk:
   PyPI package from source runs its build code.
 - When a pull request adds or updates a dependency, read the `pixi.lock`
   changes, not just `pyproject.toml`.
-- Now and then, list the ignored files with `git status --ignored`, and read
-  `.claude/settings.local.json` and `~/.claude/settings.json` for rules or
-  hooks you did not add.
-- Stay in the default permission mode, where Claude asks first, while you
-  work on dependencies. Before approving, read any command that touches
+- On your own computer, now and then list the ignored files with
+  `git status --ignored`, and read `.claude/settings.local.json` and
+  `~/.claude/settings.json` for rules or hooks you did not add. A cloud
+  session starts from a fresh copy each time, so ignored files do not carry
+  over between sessions.
+- While you work on dependencies, use a permission mode in which Claude asks
+  before running commands, not Auto. Before approving, read any command that touches
   `.claude/`, `CLAUDE.md`, `HANDOFF.md`, the network, or `git push`.
 
 **Check secret scanning.** Under **Settings → Advanced Security**, make sure
